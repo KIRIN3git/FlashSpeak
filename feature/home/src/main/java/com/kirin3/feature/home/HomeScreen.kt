@@ -23,6 +23,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Home 画面の接続層 (Screen)
+ *
+ * 責務:
+ * - ViewModel から UI State の取得と LifecycleOwner との連動
+ * - UiEvent (ワンショットイベント) の観察と LaunchedEffect での消費
+ * - 描画関数 (HomeLayout) へのデータ・コールバック渡し
  */
 @Composable
 fun HomeScreen(
@@ -32,7 +37,7 @@ fun HomeScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // 1. ViewModel に DefaultLifecycleObserver を登録する
+    // 1. ViewModel に LifecycleObserver を登録
     DisposableEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.addObserver(viewModel)
         onDispose {
@@ -40,7 +45,7 @@ fun HomeScreen(
         }
     }
 
-    // 2. UiState 内の UiEvent を観察し、LaunchedEffect で消費する (現場スタイル！)
+    // 2. UiState 内の UiEvent を観察し、LaunchedEffect で消費する (安全キャストスタイル)
     (uiState as? HomeUiState.Contents)?.uiEvent?.let { event ->
         LaunchedEffect(event) {
             when (event) {
@@ -53,7 +58,7 @@ fun HomeScreen(
         }
     }
 
-    // 3. レイアウトへ描画を委譲する
+    // 3. 描画関数へ委譲
     HomeLayout(
         uiState = uiState,
         onClickStartReview = viewModel::onClickStartReview
@@ -61,7 +66,10 @@ fun HomeScreen(
 }
 
 /**
- * Home 画面のレイアウト (描画層: private Composable)
+ * Home 画面の描画関数 (private Composable)
+ *
+ * 責務:
+ * - ViewModel や NavController を持たず、受取った uiState と コールバックだけで UI を描画する
  */
 @Composable
 private fun HomeLayout(

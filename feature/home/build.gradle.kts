@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose) // 追記: Composeプラグイン
+    alias(libs.plugins.kotlin.compose)
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
@@ -28,7 +29,11 @@ android {
 dependencies {
     // 追記: 依存関係の追加
     implementation(project(":domain"))
+    implementation(project(":data"))
     implementation(project(":design"))
+
+    // 追記: Navigation Compose
+    implementation(libs.androidx.navigation.compose)
 
     // 追記: Compose & Lifecycle
     implementation(platform(libs.androidx.compose.bom))

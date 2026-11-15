@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
@@ -37,6 +38,15 @@ android {
 }
 
 dependencies {
+    // モジュール依存
+    implementation(project(":domain"))
+    implementation(project(":data"))
+    implementation(project(":design"))
+    implementation(project(":feature:home"))
+
+    // Navigation Compose
+    implementation(libs.androidx.navigation.compose)
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

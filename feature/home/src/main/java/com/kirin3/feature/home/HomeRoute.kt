@@ -1,6 +1,9 @@
 package com.kirin3.feature.home
 
+import kotlinx.serialization.Serializable
+
 /**
- * Navigation 用の HomeRoute
+ * Home 画面を識別する Route
  */
+@Serializable
 data object HomeRoute
