@@ -38,24 +38,25 @@ fun EntranceNavigation() {
             startDestination = HomeRoute,
             modifier = Modifier.padding(innerPadding)
         ) {
-            homeRoute(
-                onNavigateToReview = {
-                    navController.navigate("word_route")
-                }
-            )
+            // 1. ホーム Feature NavGraph (Homeタブ内のトレーニング画面遷移を含む)
+            homeRoute(navController = navController)
 
+            // 2. 英文画面 (ダミー)
             composable("english_route") {
                 PlaceholderScreen(title = "英文画面（準備中）")
             }
 
+            // 3. 文法画面 (ダミー)
             composable("grammar_route") {
                 PlaceholderScreen(title = "文法画面（準備中）")
             }
 
+            // 4. 単語画面 (ダミー)
             composable("word_route") {
                 PlaceholderScreen(title = "単語画面（準備中）")
             }
 
+            // 5. 設定画面 (ダミー)
             composable("settings_route") {
                 PlaceholderScreen(title = "設定画面（準備中）")
             }
