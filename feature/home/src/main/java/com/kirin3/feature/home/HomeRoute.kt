@@ -4,9 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.kirin3.data.word.WordRepositoryImpl
 import com.kirin3.feature.home.main.HomeMainRoute
-import com.kirin3.feature.home.main.HomeMainViewModel
 import com.kirin3.feature.home.word.WordTrainingRoute
 import kotlinx.serialization.Serializable
 
@@ -27,11 +25,7 @@ fun NavGraphBuilder.homeRoute(
     ) {
         // ① HOME メイン画面
         composable<HomeMainRoute> {
-            val repository = WordRepositoryImpl()
-            val viewModel = HomeMainViewModel(wordRepository = repository)
-
             HomeMainRoute(
-                viewModel = viewModel,
                 onNavigateToWordTraining = {
                     navController.navigate(WordTrainingRoute)
                 },
