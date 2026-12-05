@@ -4,7 +4,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kirin3.domain.word.WordRepository
+import com.kirin3.domain.firebase.FirebaseRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
  * Home メイン画面の ViewModel
  */
 class HomeMainViewModel(
-    private val wordRepository: WordRepository
+    private val firebaseRepository: FirebaseRepository
 ) : ViewModel(), DefaultLifecycleObserver {
 
     private val _uiState = MutableStateFlow<HomeMainUiState>(HomeMainUiState.Loading)
@@ -33,7 +33,7 @@ class HomeMainViewModel(
         _uiState.value = HomeMainUiState.Loading
 
         viewModelScope.launch {
-            wordRepository.getWords()
+            firebaseRepository.getWords()
 
             val dummyModel = HomeMainUiModel(
                 todayReviewCount = 5,

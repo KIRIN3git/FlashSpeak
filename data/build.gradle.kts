@@ -24,6 +24,10 @@ dependencies {
     // 追記：domain モジュールのコードを参照できるようにする
     implementation(project(":domain"))
 
+    // 追記: Firebase Firestore ＆ Coroutines Play Services 連携 (.await)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
+
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)

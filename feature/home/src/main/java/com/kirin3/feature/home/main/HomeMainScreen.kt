@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kirin3.data.word.WordRepositoryImpl
+import com.kirin3.data.firebase.FirebaseRepositoryImpl
 
 /**
  * Home メイン画面の Screen (接続・ViewModel宣言・State収集・状態分岐層)
@@ -37,7 +37,7 @@ fun HomeMainScreen(
     onNavigateToGrammarTraining: () -> Unit,
     onNavigateToQuestionTraining: () -> Unit,
     viewModel: HomeMainViewModel = viewModel {
-        HomeMainViewModel(wordRepository = WordRepositoryImpl())
+        HomeMainViewModel(firebaseRepository = FirebaseRepositoryImpl())
     }
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
