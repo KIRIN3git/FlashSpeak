@@ -19,25 +19,33 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kirin3.data.word.WordRepositoryImpl
 
 /**
- * Home メイン画面の Screen (接続・状態分岐層)
+ * Home メイン画面の Screen (接続・ViewModel宣言・State収集・状態分岐層)
  */
 @Composable
 fun HomeMainScreen(
-    uiState: HomeMainUiState,
-    viewModel: HomeMainViewModel,
     onNavigateToWordTraining: () -> Unit,
     onNavigateToGrammarTraining: () -> Unit,
-    onNavigateToQuestionTraining: () -> Unit
+    onNavigateToQuestionTraining: () -> Unit,
+    viewModel: HomeMainViewModel = viewModel {
+        HomeMainViewModel(wordRepository = WordRepositoryImpl())
+    }
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // DisposableEffect (Lifecycle 登録) は Screen の責務
+    // 1. Screen で uiState を宣言・収集 (collectAsStateWithLifecycle による委譲プロパティ)
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // 2. DisposableEffect (LifecycleObserver 登録)
     DisposableEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.addObserver(viewModel)
         onDispose {
@@ -45,15 +53,15 @@ fun HomeMainScreen(
         }
     }
 
-    // 現場ルール: Screen 内で UiState の状態に応じてそれぞれの Layout に分岐呼び出しする！
-    when (uiState) {
+    // 3. 委譲プロパティへのスマートキャスト制限を回避するため when (val state = uiState) を使用
+    when (val state = uiState) {
         is HomeMainUiState.Loading -> {
             HomeMainLoadingLayout()
         }
 
         is HomeMainUiState.Contents -> {
             HomeMainContentsLayout(
-                uiModel = uiState.uiModel,
+                uiModel = state.uiModel,
                 onClickWordTraining = onNavigateToWordTraining,
                 onClickGrammarTraining = onNavigateToGrammarTraining,
                 onClickQuestionTraining = onNavigateToQuestionTraining,
@@ -63,15 +71,13 @@ fun HomeMainScreen(
 
         is HomeMainUiState.Error -> {
             HomeMainErrorLayout(
-                message = uiState.message
+                message = state.message
             )
         }
     }
 }
 
-/**
- * 1. ローディング表示用 Layout
- */
+/** 1. ローディング描画用 Layout */
 @Composable
 private fun HomeMainLoadingLayout() {
     Scaffold { innerPadding ->
@@ -86,9 +92,7 @@ private fun HomeMainLoadingLayout() {
     }
 }
 
-/**
- * 2. コンテンツ表示用 Layout (確実な uiModel だけを受け取って描画)
- */
+/** 2. コンテンツ描画用 Layout */
 @Composable
 private fun HomeMainContentsLayout(
     uiModel: HomeMainUiModel,
@@ -106,7 +110,6 @@ private fun HomeMainContentsLayout(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // 未取得問題がある場合の警告カード
             if (uiModel.hasUnfetchedQuestions) {
                 Card(
                     colors = CardDefaults.cardColors(
@@ -125,7 +128,6 @@ private fun HomeMainContentsLayout(
                 }
             }
 
-            // 学習状況表示
             Row(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 modifier = Modifier.fillMaxWidth()
@@ -148,7 +150,6 @@ private fun HomeMainContentsLayout(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // トレーニングボタン群
             Button(
                 onClick = onClickWordTraining,
                 modifier = Modifier.fillMaxWidth().height(50.dp)
@@ -176,7 +177,6 @@ private fun HomeMainContentsLayout(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // 問題文を取得ボタン
             OutlinedButton(
                 onClick = onClickFetchQuestions,
                 modifier = Modifier.fillMaxWidth()
@@ -187,9 +187,7 @@ private fun HomeMainContentsLayout(
     }
 }
 
-/**
- * 3. エラー表示用 Layout
- */
+/** 3. エラー描画用 Layout */
 @Composable
 private fun HomeMainErrorLayout(
     message: String
