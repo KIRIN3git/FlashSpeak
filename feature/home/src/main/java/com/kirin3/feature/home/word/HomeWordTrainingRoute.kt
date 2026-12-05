@@ -4,23 +4,19 @@ import androidx.compose.runtime.Composable
 import kotlinx.serialization.Serializable
 
 /**
- * 単語トレーニング画面を識別する Route
+ * 単語トレーニング画面を識別する Route (Home タブ内)
  */
 @Serializable
-data object WordTrainingRoute
+data object HomeWordTrainingRoute
 
 /**
  * 単語トレーニング画面の Route Composable (接続層)
- *
- * 責務:
- * - UI State の呼び出し・取得
- * - WordTrainingScreen への引き渡し
  */
 @Composable
-fun WordTrainingRoute(
+fun HomeWordTrainingRoute(
     onNavigateBack: () -> Unit
 ) {
-    WordTrainingScreen(
+    HomeWordTrainingScreen(
         onNavigateBack = onNavigateBack
     )
 }

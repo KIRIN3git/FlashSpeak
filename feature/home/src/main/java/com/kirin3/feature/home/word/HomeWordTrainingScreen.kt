@@ -24,15 +24,9 @@ import androidx.compose.ui.unit.dp
 
 /**
  * 単語トレーニング画面の Screen Composable (描画層)
- *
- * 画面仕様:
- * - ランダムで単語問題を表示
- * - 解答ボタン ➔ 押すと解答を表示
- * - 正解 or 不正解をユーザーが自己判定
- * - NEXTボタンを表示
  */
 @Composable
-fun WordTrainingScreen(
+fun HomeWordTrainingScreen(
     onNavigateBack: () -> Unit
 ) {
     var isAnswerVisible by remember { mutableStateOf(false) }
@@ -54,7 +48,6 @@ fun WordTrainingScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // 問題（日本語）
             Text(
                 text = "りんご",
                 style = MaterialTheme.typography.headlineLarge
@@ -62,7 +55,6 @@ fun WordTrainingScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 解答表示エリア
             if (isAnswerVisible) {
                 Text(
                     text = "解答: apple",
@@ -72,7 +64,6 @@ fun WordTrainingScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // 自己判定ボタン（正解 / 不正解）
                 if (!isJudged) {
                     Row(
                         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -86,10 +77,8 @@ fun WordTrainingScreen(
                         }
                     }
                 } else {
-                    // 判定完了後の NEXT ボタン
                     Button(
                         onClick = {
-                            // 次の問題へ
                             isAnswerVisible = false
                             isJudged = false
                         },
@@ -99,7 +88,6 @@ fun WordTrainingScreen(
                     }
                 }
             } else {
-                // 解答ボタン
                 Button(
                     onClick = { isAnswerVisible = true },
                     modifier = Modifier.fillMaxWidth()
