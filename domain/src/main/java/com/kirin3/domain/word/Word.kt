@@ -12,7 +12,9 @@ data class Word(
     /** 復習頻度 */
     val reviewFrequency: ReviewFrequency = ReviewFrequency.LOW,
     /** お気に入り判定 */
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    /** 更新日時 (Firebase サーバータイムスタンプ / ミリ秒) - 必須 */
+    val updateAt: Long
 ) {
     companion object {
         /**
@@ -22,7 +24,8 @@ data class Word(
             id: String,
             english: String,
             japanese: String,
-            description: String
+            description: String,
+            updateAt: Long
         ): Word {
             return Word(
                 id = id,
@@ -30,7 +33,8 @@ data class Word(
                 japanese = japanese,
                 description = description,
                 reviewFrequency = ReviewFrequency.LOW,
-                isFavorite = false
+                isFavorite = false,
+                updateAt = updateAt
             )
         }
     }

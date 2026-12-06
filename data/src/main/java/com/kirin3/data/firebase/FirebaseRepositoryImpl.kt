@@ -19,13 +19,26 @@ class FirebaseRepositoryImpl : FirebaseRepository {
             val snapshot = db.collection("words").get().await()
 
             val wordsList = snapshot.documents.map { document ->
-                val entity = document.toObject(FirebaseWordsEntity::class.java) ?: FirebaseWordsEntity()
+                val entity = document.toObject(FirebaseWordsEntity::class.java)
+                    ?: error("Firebase ドキュメントの解析に失敗しました。docId=${document.id}")
+
+                // 現場ルール: 必須項目 (english, japanese, updateAt) が欠損している場合はデフォルト値で補完せず即落とす！
+                val english = checkNotNull(document.getString("english")) {
+                    "Firebase データ不整合エラー: english が存在しません。docId=${document.id}"
+                }
+                val japanese = checkNotNull(document.getString("japanese")) {
+                    "Firebase データ不整合エラー: japanese が存在しません。docId=${document.id}"
+                }
+                val updateAtTimestamp = checkNotNull(document.getTimestamp("updateAt")) {
+                    "Firebase データ不整合エラー: updateAt タイムスタンプが存在しません。docId=${document.id}"
+                }
 
                 Word.createFromFirebase(
                     id = document.id,
-                    english = entity.english,
-                    japanese = entity.japanese,
-                    description = entity.description
+                    english = english,
+                    japanese = japanese,
+                    description = entity.description,
+                    updateAt = updateAtTimestamp.toDate().time
                 )
             }
             GetWordsResult.Success(words = wordsList)
